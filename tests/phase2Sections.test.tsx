@@ -109,12 +109,12 @@ describe('ServicesSection', () => {
 });
 
 describe('ProjectsShowcaseSection', () => {
-  it('renders 14 genuine construction photos without Curved/Grid/Ongoing/Zoom buttons and opens gesture lightbox', async () => {
+  it('renders 13 genuine construction photos without Curved/Grid/Ongoing/Zoom buttons and opens gesture lightbox', async () => {
     render(
       <ProjectsShowcaseSection reducedMotion={true} onRequestPortfolio={vi.fn()} />,
     );
 
-    expect(PORTFOLIO_ITEMS).toHaveLength(14);
+    expect(PORTFOLIO_ITEMS).toHaveLength(13);
     expect(screen.getByText('30+ Years')).toBeVisible();
     expect(screen.getAllByText('100+').length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByRole('tab', { name: /Ongoing Construction/i })).toBeNull();
@@ -124,10 +124,10 @@ describe('ProjectsShowcaseSection', () => {
     expect(screen.queryByText(/Visualization Concepts/i)).toBeNull();
 
     const panel = screen.getByRole('tabpanel');
-    expect(within(panel).getAllByRole('article')).toHaveLength(14);
+    expect(within(panel).getAllByRole('article')).toHaveLength(13);
 
     fireEvent.click(screen.getByRole('tab', { name: /Completed Buildings/i }));
-    expect(within(panel).getAllByRole('article')).toHaveLength(2);
+    expect(within(panel).getAllByRole('article')).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('tab', { name: /RCC & Structural Work/i }));
     expect(within(panel).getAllByRole('article')).toHaveLength(5);

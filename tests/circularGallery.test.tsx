@@ -4,15 +4,20 @@ import { CircularGallery } from '../src/components/CircularGallery';
 import { PORTFOLIO_CATEGORIES, PORTFOLIO_ITEMS } from '../src/data/portfolio';
 
 describe('CircularGallery & Authentic Portfolio Data', () => {
-  it('contains 14 unique genuine photographs across 3 non-empty categories with zero duplicates or ongoing entries', () => {
-    expect(PORTFOLIO_ITEMS).toHaveLength(14);
+  it('contains 13 unique genuine photographs across 3 non-empty categories with zero duplicates or ongoing entries', () => {
+    expect(PORTFOLIO_ITEMS).toHaveLength(13);
 
     const ids = new Set(PORTFOLIO_ITEMS.map((i) => i.id));
     const srcs = new Set(PORTFOLIO_ITEMS.map((i) => i.src));
     const thumbs = new Set(PORTFOLIO_ITEMS.map((i) => i.thumb));
-    expect(ids.size).toBe(14);
-    expect(srcs.size).toBe(14);
-    expect(thumbs.size).toBe(14);
+    expect(ids.size).toBe(13);
+    expect(srcs.size).toBe(13);
+    expect(thumbs.size).toBe(13);
+    expect(
+      ['completed', 'rcc', 'finishing'].map((category) =>
+        PORTFOLIO_ITEMS.filter((item) => item.category === category).length,
+      ),
+    ).toEqual([1, 5, 7]);
 
     for (const item of PORTFOLIO_ITEMS) {
       expect(item.src).toMatch(/^\/assets\/portfolio\/.*\.jpg$/);

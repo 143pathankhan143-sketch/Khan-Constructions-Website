@@ -4,7 +4,7 @@ All 26 capability visuals for **Our Services · 26 Capabilities** (`src/sections
 
 - **Zero external hotlinking**, zero watermarks, zero embedded text/brand logos.
 - **Total asset weight**: `2.17 MB` card WebPs (`6` loaded initially under `All Services`, ~`0.65 MB`) + `4.73 MB` HD lightbox WebPs (loaded only on lightbox open).
-- **Authenticity policy**: Images marked `ai-generated` are **illustrative imagery** visualizing service scope and are **never** represented as completed Khan Constructions projects. The 4 `owner-archive` images come directly from the owner's `Construction images.zip` and are **not** duplicated in the 14-photo `Selected Works` Circular Gallery.
+- **Authenticity policy**: Images marked `ai-generated` are **illustrative imagery** visualizing service scope and are **never** represented as completed Khan Constructions projects. The 4 `owner-archive` images come directly from the owner's `Construction images.zip` and are **not** duplicated in the 13-photo `Selected Works` Circular Gallery.
 
 | # | Service Title | File (`public/images/services/`) | Source | Origin / License | Card (`960×540`) | HD Lightbox | Illustrative? |
 |---|---|---|---|---|---:|---:|---|
