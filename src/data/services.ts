@@ -483,3 +483,366 @@ export const SERVICES: readonly ServiceItem[] = [
     isIllustrative: true,
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Repair & Structural Rehabilitation catalog
+// ---------------------------------------------------------------------------
+// This is the proposed Phase 1 data layer. Existing SERVICES above remains the
+// current public catalog. The new primary-group mapping and every repair item
+// stay draft until the owner explicitly approves publication.
+
+export type ServicePublicationStatus = 'draft' | 'published' | 'hidden';
+
+export interface ServiceSeoMetadata {
+  title?: string;
+  description?: string;
+  keywords: readonly string[];
+}
+
+export interface ServiceImageReference {
+  card: string;
+  lightbox?: string;
+  alt: string;
+  source: ServiceImageSource;
+  isIllustrative: boolean;
+}
+
+export interface RepairServiceItem {
+  id: string;
+  title: string;
+  /** Required per individual service; all proposed items default to false. */
+  ownerConfirmed: boolean;
+  publicationStatus: ServicePublicationStatus;
+  /** Structural work may need a qualified engineer even when this is false. */
+  requiresEngineerAssessment: boolean;
+  /** Canonical existing services to reference instead of duplicating content. */
+  relatedExistingServiceIds?: readonly string[];
+  seoMetadata?: ServiceSeoMetadata;
+  inquiryCategory?: string;
+  imageReference?: ServiceImageReference;
+  /** Metadata only; no 3D model or asset is implied. */
+  threeGroupId?: string;
+}
+
+export interface RepairSubcategory {
+  id: string;
+  title: string;
+  items: readonly RepairServiceItem[];
+}
+
+export interface PrimaryServiceGroup {
+  id: string;
+  number: string;
+  title: string;
+  shortTitle?: string;
+  tagline?: string;
+  shortDescription?: string;
+  detailedDescription?: string;
+  /** Existing canonical service IDs; repair-only groups use an empty array. */
+  serviceIds: readonly string[];
+  subcategories: readonly RepairSubcategory[];
+  ownerConfirmed: boolean;
+  publicationStatus: ServicePublicationStatus;
+  imageReference?: ServiceImageReference;
+  imageAlt?: string;
+  seoMetadata?: ServiceSeoMetadata;
+  inquiryCategory?: string;
+  /** Metadata only; no 3D model or asset is implied. */
+  threeGroupId?: string;
+}
+
+const draftRepairService = (
+  id: string,
+  title: string,
+  requiresEngineerAssessment = false,
+  relatedExistingServiceIds?: readonly string[],
+): RepairServiceItem => ({
+  id,
+  title,
+  ownerConfirmed: false,
+  publicationStatus: 'draft',
+  requiresEngineerAssessment,
+  relatedExistingServiceIds,
+});
+
+export const REPAIR_SUBCATEGORIES: readonly RepairSubcategory[] = [
+  {
+    id: 'rcc-structural-frame-repair',
+    title: 'RCC Structural & Frame Repair',
+    items: [
+      draftRepairService('repair-rcc-01', 'RCC Frame Repair'),
+      draftRepairService('repair-rcc-02', 'RCC Column Repair'),
+      draftRepairService('repair-rcc-03', 'RCC Beam Repair'),
+      draftRepairService('repair-rcc-04', 'RCC Slab Repair'),
+      draftRepairService('repair-rcc-05', 'Structural Crack Repair'),
+      draftRepairService('repair-rcc-06', 'Damaged Concrete Restoration'),
+      draftRepairService('repair-rcc-07', 'Concrete Spalling Repair'),
+      draftRepairService('repair-rcc-08', 'Reinforcement Corrosion Repair'),
+      draftRepairService('repair-rcc-09', 'Exposed Reinforcement Restoration'),
+      draftRepairService('repair-rcc-10', 'Column Strengthening', true),
+      draftRepairService('repair-rcc-11', 'Beam Strengthening', true),
+      draftRepairService('repair-rcc-12', 'Slab Strengthening', true),
+      draftRepairService('repair-rcc-13', 'Structural Rehabilitation', true),
+      draftRepairService('repair-rcc-14', 'Structural Retrofitting', true),
+      draftRepairService('repair-rcc-15', 'Foundation Repair', true),
+      draftRepairService('repair-rcc-16', 'RCC Staircase Repair'),
+      draftRepairService('repair-rcc-17', 'Balcony Structural Repair'),
+      draftRepairService('repair-rcc-18', 'Damaged Structural Member Restoration', true),
+    ],
+  },
+  {
+    id: 'civil-general-building-repair',
+    title: 'Civil & General Building Repair',
+    items: [
+      draftRepairService('repair-civil-01', 'Brickwork Repair', false, [
+        'brickwork-and-masonry',
+      ]),
+      draftRepairService('repair-civil-02', 'Blockwork Repair'),
+      draftRepairService('repair-civil-03', 'Masonry Restoration', false, [
+        'brickwork-and-masonry',
+      ]),
+      draftRepairService('repair-civil-04', 'Internal Wall Crack Repair'),
+      draftRepairService('repair-civil-05', 'External Wall Crack Repair'),
+      draftRepairService('repair-civil-06', 'Damaged Wall Reconstruction'),
+      draftRepairService('repair-civil-07', 'Internal Plaster Repair', false, [
+        'cement-plastering',
+      ]),
+      draftRepairService('repair-civil-08', 'External Plaster Repair', false, [
+        'cement-plastering',
+      ]),
+      draftRepairService('repair-civil-09', 'Ceiling Plaster Repair', false, [
+        'cement-plastering',
+      ]),
+      draftRepairService('repair-civil-10', 'Flooring Repair', false, [
+        'flooring-and-tiling',
+      ]),
+      draftRepairService('repair-civil-11', 'Tile Replacement and Repair', false, [
+        'flooring-and-tiling',
+      ]),
+      draftRepairService('repair-civil-12', 'Staircase Repair'),
+      draftRepairService('repair-civil-13', 'Balcony Repair'),
+      draftRepairService('repair-civil-14', 'Parapet Wall Repair'),
+      draftRepairService('repair-civil-15', 'Compound Wall Repair'),
+      draftRepairService('repair-civil-16', 'Damaged Cement Surface Restoration', false, [
+        'cement-plastering',
+      ]),
+    ],
+  },
+  {
+    id: 'waterproofing-leakage-repair',
+    title: 'Waterproofing & Leakage Repair',
+    items: [
+      draftRepairService('repair-waterproofing-01', 'Terrace Waterproofing', false, [
+        'waterproofing',
+      ]),
+      draftRepairService('repair-waterproofing-02', 'Roof Leakage Repair', false, [
+        'waterproofing',
+      ]),
+      draftRepairService('repair-waterproofing-03', 'Bathroom Waterproofing', false, [
+        'waterproofing',
+      ]),
+      draftRepairService('repair-waterproofing-04', 'External Wall Waterproofing', false, [
+        'waterproofing',
+      ]),
+      draftRepairService('repair-waterproofing-05', 'Wall Seepage Repair', false, [
+        'waterproofing',
+      ]),
+      draftRepairService('repair-waterproofing-06', 'Dampness Treatment', false, [
+        'waterproofing',
+      ]),
+      draftRepairService('repair-waterproofing-07', 'Water Tank Waterproofing', false, [
+        'waterproofing',
+      ]),
+      draftRepairService('repair-waterproofing-08', 'Balcony Waterproofing', false, [
+        'waterproofing',
+      ]),
+      draftRepairService('repair-waterproofing-09', 'Roof Crack Sealing', false, [
+        'waterproofing',
+      ]),
+      draftRepairService('repair-waterproofing-10', 'Water Leakage Restoration', false, [
+        'waterproofing',
+      ]),
+    ],
+  },
+  {
+    id: 'interior-exterior-restoration',
+    title: 'Interior & Exterior Restoration',
+    items: [
+      draftRepairService('repair-restoration-01', 'Interior Surface Restoration'),
+      draftRepairService('repair-restoration-02', 'Exterior Surface Restoration'),
+      draftRepairService('repair-restoration-03', 'POP Repair', false, [
+        'pop-and-false-ceiling',
+      ]),
+      draftRepairService('repair-restoration-04', 'False Ceiling Repair', false, [
+        'pop-and-false-ceiling',
+      ]),
+      draftRepairService('repair-restoration-05', 'Wall Putty Restoration', false, [
+        'painting-and-finishing',
+      ]),
+      draftRepairService('repair-restoration-06', 'Interior Repainting', false, [
+        'painting-and-finishing',
+      ]),
+      draftRepairService('repair-restoration-07', 'Exterior Repainting', false, [
+        'painting-and-finishing',
+      ]),
+      draftRepairService('repair-restoration-08', 'Building Facade Restoration'),
+      draftRepairService('repair-restoration-09', 'Exterior Cladding Repair'),
+      draftRepairService('repair-restoration-10', 'Door Frame Repair'),
+      draftRepairService('repair-restoration-11', 'Window Frame Repair'),
+      draftRepairService('repair-restoration-12', 'Damaged Finishing Restoration', false, [
+        'interior-finishing',
+      ]),
+      draftRepairService('repair-restoration-13', 'Decorative Surface Restoration'),
+    ],
+  },
+  {
+    id: 'complete-building-renovation-rehabilitation',
+    title: 'Complete Building Renovation & Rehabilitation',
+    items: [
+      draftRepairService('repair-renovation-01', 'Old Building Restoration'),
+      draftRepairService('repair-renovation-02', 'Complete House Repair'),
+      draftRepairService('repair-renovation-03', 'Residential Building Rehabilitation'),
+      draftRepairService('repair-renovation-04', 'Commercial Building Repair'),
+      draftRepairService('repair-renovation-05', 'Complete Interior Renovation'),
+      draftRepairService('repair-renovation-06', 'Complete Exterior Renovation'),
+      draftRepairService('repair-renovation-07', 'Electrical Repair Coordination', false, [
+        'plumbing-and-electrical-coordination',
+      ]),
+      draftRepairService('repair-renovation-08', 'Plumbing Repair Coordination', false, [
+        'plumbing-and-electrical-coordination',
+      ]),
+      draftRepairService('repair-renovation-09', 'Partial Building Reconstruction'),
+      draftRepairService('repair-renovation-10', 'Complete Turnkey Renovation'),
+    ],
+  },
+];
+
+export const REPAIR_SERVICE_GROUP: PrimaryServiceGroup = {
+  id: 'complete-building-repair-structural-rehabilitation',
+  number: '03',
+  title: 'Complete Building Repair & Structural Rehabilitation',
+  shortTitle: 'Building Repair & Restoration',
+  tagline: 'Restore. Strengthen. Rebuild.',
+  shortDescription:
+    'Comprehensive building repair and restoration solutions for existing residential and commercial properties, including RCC frame repairs, civil repairs, and building rehabilitation.',
+  detailedDescription:
+    'Khan Constructions offers building repair and restoration services for existing structures. From damaged RCC frames, columns, beams, and slabs to deteriorated walls and building surfaces, our approach focuses on practical workmanship, careful execution, and project-specific repair requirements.\n\nStructural repair and strengthening work must be executed according to qualified engineering assessments and approved specifications wherever required.',
+  serviceIds: [],
+  subcategories: REPAIR_SUBCATEGORIES,
+  ownerConfirmed: false,
+  publicationStatus: 'draft',
+  inquiryCategory: 'Building Repair & Restoration',
+  seoMetadata: {
+    // Keywords remain empty until the corresponding services are confirmed.
+    keywords: [],
+  },
+};
+
+/**
+ * Proposed seven-group mapping only. Existing SERVICES above is unchanged and
+ * remains the public catalog. All new group records are draft until the owner
+ * approves both the grouping and the UI migration.
+ */
+export const PRIMARY_SERVICE_GROUPS: readonly PrimaryServiceGroup[] = [
+  {
+    id: 'complete-building-construction',
+    number: '01',
+    title: 'Complete Building Construction',
+    serviceIds: [
+      'complete-residential-construction',
+      'commercial-construction',
+      'turnkey-lock-and-key-construction',
+    ],
+    subcategories: [],
+    ownerConfirmed: true,
+    publicationStatus: 'draft',
+  },
+  {
+    id: 'civil-structural-work',
+    number: '02',
+    title: 'Civil & Structural Work',
+    serviceIds: [
+      'excavation-and-foundation',
+      'rcc-structural-construction',
+      'reinforcement-and-shuttering',
+      'brickwork-and-masonry',
+    ],
+    subcategories: [],
+    ownerConfirmed: true,
+    publicationStatus: 'draft',
+  },
+  REPAIR_SERVICE_GROUP,
+  {
+    id: 'interior-finishing-work',
+    number: '04',
+    title: 'Interior & Finishing Work',
+    serviceIds: [
+      'cement-plastering',
+      'pop-and-false-ceiling',
+      'flooring-and-tiling',
+      'interior-finishing',
+    ],
+    subcategories: [],
+    ownerConfirmed: true,
+    publicationStatus: 'draft',
+  },
+  {
+    id: 'electrical-plumbing-coordination',
+    number: '05',
+    title: 'Electrical & Plumbing Coordination',
+    serviceIds: ['plumbing-and-electrical-coordination'],
+    subcategories: [],
+    ownerConfirmed: true,
+    publicationStatus: 'draft',
+  },
+  {
+    id: 'renovation-exterior-work',
+    number: '06',
+    title: 'Renovation & Exterior Work',
+    serviceIds: ['waterproofing', 'painting-and-finishing'],
+    subcategories: [],
+    ownerConfirmed: true,
+    publicationStatus: 'draft',
+  },
+  {
+    id: 'construction-management',
+    number: '07',
+    title: 'Construction Management',
+    serviceIds: [
+      'construction-cost-estimation',
+      'material-quantity-estimation',
+      'engineer-and-architect-coordination',
+      'construction-approved-drawings',
+      'project-scheduling',
+      'labour-management',
+      'site-supervision',
+      'material-procurement',
+      'subcontractor-management',
+      'quality-control',
+      'site-safety-management',
+      'final-project-handover',
+    ],
+    subcategories: [],
+    ownerConfirmed: true,
+    publicationStatus: 'draft',
+  },
+];
+
+export const isServicePublished = (
+  service: Pick<RepairServiceItem, 'ownerConfirmed' | 'publicationStatus'>,
+): boolean =>
+  service.ownerConfirmed && service.publicationStatus === 'published';
+
+export const getPublishedRepairSubcategories = (): readonly RepairSubcategory[] =>
+  REPAIR_SUBCATEGORIES.map((subcategory) => ({
+    ...subcategory,
+    items: subcategory.items.filter(isServicePublished),
+  })).filter((subcategory) => subcategory.items.length > 0);
+
+export const getPublishedRepairServices = (): readonly RepairServiceItem[] =>
+  REPAIR_SUBCATEGORIES.flatMap((subcategory) =>
+    subcategory.items.filter(isServicePublished),
+  );
+
+export const getPublishedPrimaryServiceGroups = (): readonly PrimaryServiceGroup[] =>
+  PRIMARY_SERVICE_GROUPS.filter(isServicePublished);

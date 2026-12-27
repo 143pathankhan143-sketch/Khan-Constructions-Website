@@ -23,7 +23,7 @@ export const wrapIndex = (value: number, count: number): number => {
 /**
  * Resolves the exact outgoing/incoming project pair and normalized [0..1]
  * progress from the carousel's continuous rendered slot position.
- * Handles arbitrary multi-project jumps and circular wraparound (14 <-> 01)
+ * Handles arbitrary multi-project jumps and circular wraparound (13 <-> 01)
  * in both directions identically.
  */
 export function resolveCarouselPair(
@@ -86,6 +86,16 @@ export interface CarouselLayerElements {
 export interface CarouselTimelineBuildOptions {
   /** Skip vertical status transition when consecutive projects share identical status text. */
   sameStatus: boolean;
+  /**
+   * Optional status mask element whose width is tweened to follow the visible
+   * status. Prevents the hidden incoming/outgoing status from reserving layout
+   * width while still avoiding horizontal clipping during the crossfade.
+   */
+  statusMask?: HTMLElement | null;
+  /** Measured intrinsic width of the outgoing status text. */
+  fromStatusWidth?: number;
+  /** Measured intrinsic width of the incoming status text. */
+  toStatusWidth?: number;
 }
 
 /**
@@ -125,6 +135,32 @@ export function createCarouselTextTimeline(
   }
   if (layers.toLines.length > 0) {
     gsap.set(layers.toLines, { yPercent: 110, opacity: 0 });
+  }
+
+  // --- Status mask width follows only the visible status ---
+  // Both labels share one grid cell for the existing vertical reveal, but that
+  // cell's intrinsic width includes both labels (including the invisible one).
+  // Use the outgoing width at rest, then interpolate only during the blank
+  // interval (.42 -> .50), after outgoing has exited and before incoming enters.
+  // Thus visible text never reserves the other label's width or gets clipped.
+  const statusMask = options.statusMask ?? null;
+  const fromStatusWidth = options.fromStatusWidth ?? 0;
+  const toStatusWidth = options.toStatusWidth ?? 0;
+  if (statusMask && fromStatusWidth > 0 && toStatusWidth > 0) {
+    gsap.set(statusMask, { width: fromStatusWidth });
+    if (!sameStatus && fromStatusWidth !== toStatusWidth) {
+      tl.fromTo(
+        statusMask,
+        { width: fromStatusWidth },
+        {
+          width: toStatusWidth,
+          duration: 0.08,
+          ease: 'none',
+          immediateRender: false,
+        },
+        0.42,
+      );
+    }
   }
 
   // --- Outgoing phase (0.08 -> 0.50) ---

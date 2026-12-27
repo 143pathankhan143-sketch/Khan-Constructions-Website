@@ -60,6 +60,19 @@ function splitWords(text: string): string[] {
   return text.trim().split(/\s+/).filter(Boolean);
 }
 
+function measureStatusWidth(el: HTMLElement | null): number {
+  if (!el) return 0;
+  // Measure the intrinsic single-line width even when the narrow-screen
+  // fallback allows the label to wrap. This runs only when a timeline is built.
+  const previousWhiteSpace = el.style.whiteSpace;
+  el.style.whiteSpace = 'nowrap';
+  try {
+    return el.getBoundingClientRect().width;
+  } finally {
+    el.style.whiteSpace = previousWhiteSpace;
+  }
+}
+
 function safelySplitLines(el: HTMLElement | null): {
   lines: HTMLElement[];
   revert: () => void;
@@ -107,6 +120,7 @@ export const CarouselProjectInfo = forwardRef<
 
   // Refs for direct 60fps GSAP timeline scrubbing without React re-renders
   const stageRef = useRef<HTMLDivElement>(null);
+  const statusMaskRef = useRef<HTMLSpanElement>(null);
   const fromStatusRef = useRef<HTMLSpanElement>(null);
   const toStatusRef = useRef<HTMLSpanElement>(null);
   const fromTitleRef = useRef<HTMLDivElement>(null);
@@ -191,6 +205,19 @@ export const CarouselProjectInfo = forwardRef<
     };
   }, [reducedMotion]);
 
+  // Re-measure status text widths once webfonts resolve so the status mask width
+  // never clips after a late font swap (metrics change without a container resize).
+  useEffect(() => {
+    if (reducedMotion || typeof document === 'undefined' || !document.fonts) return;
+    let alive = true;
+    document.fonts.ready.then(() => {
+      if (alive) setResizeTick((tick) => tick + 1);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [reducedMotion]);
+
   const fromItem = items[wrapIndex(pair.fromIndex, count)] ?? items[0];
   const toItem = items[wrapIndex(pair.toIndex, count)] ?? fromItem;
   const sameStatus = fromItem?.badgeLabel === toItem?.badgeLabel;
@@ -214,6 +241,13 @@ export const CarouselProjectInfo = forwardRef<
     timelineRef.current?.kill();
     timelineRef.current = null;
 
+    // Remove any width left by the previous pair before measuring or entering
+    // the reduced-motion/static state. Otherwise a stale pixel width can clip
+    // the only visible status or leave empty space beside it.
+    if (statusMaskRef.current) {
+      gsap.set(statusMaskRef.current, { clearProps: 'width' });
+    }
+
     if (reducedMotion || !hasMultiple) {
       if (fromStatusRef.current) gsap.set(fromStatusRef.current, { yPercent: 0, opacity: 1 });
       if (fromTitleRef.current) {
@@ -235,16 +269,28 @@ export const CarouselProjectInfo = forwardRef<
       ? Array.from(toTitleRef.current.querySelectorAll<HTMLElement>('[data-c-word]'))
       : [];
 
+    const fromStatusEl = fromStatusRef.current;
+    const toStatusEl = toStatusRef.current;
+    const fromStatusWidth = measureStatusWidth(fromStatusEl);
+    const toStatusWidth = toStatusEl
+      ? measureStatusWidth(toStatusEl)
+      : fromStatusWidth;
+
     const tl = createCarouselTextTimeline(
       {
-        fromStatus: fromStatusRef.current,
-        toStatus: toStatusRef.current,
+        fromStatus: fromStatusEl,
+        toStatus: toStatusEl,
         fromWords: fromWordEls,
         toWords: toWordEls,
         fromLines: fromSplit.lines,
         toLines: toSplit.lines,
       },
-      { sameStatus },
+      {
+        sameStatus,
+        statusMask: statusMaskRef.current,
+        fromStatusWidth,
+        toStatusWidth,
+      },
     );
 
     // Immediately apply exact current drag/scroll progress before paint (zero 1-frame flash)
@@ -380,7 +426,7 @@ export const CarouselProjectInfo = forwardRef<
   return (
     <div
       ref={stageRef}
-      className="mx-auto mt-3 max-w-[680px] px-4 text-center sm:px-6"
+      className="mx-auto mt-3 max-w-[900px] px-4 text-center sm:px-6"
       data-testid="carousel-project-info"
       style={reducedMotion ? undefined : { transition: 'opacity 140ms ease-out' }}
     >
@@ -394,8 +440,11 @@ export const CarouselProjectInfo = forwardRef<
       {/* Visual layer: preserved typography, spacing, colors — purely decorative to screen readers */}
       <div aria-hidden="true">
         {/* Status label + NumberFlow rolling counter */}
-        <p className="inline-flex items-center justify-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#D5AF79]">
-          <span className="kc-carousel-status-mask relative inline-grid items-center justify-items-center">
+        <p className="project-meta text-[11px] font-medium uppercase tracking-[0.18em] text-[#D5AF79]">
+          <span
+            ref={statusMaskRef}
+            className="kc-carousel-status-mask relative inline-grid items-center justify-items-center"
+          >
             <span
               ref={fromStatusRef}
               className="col-start-1 row-start-1 inline-block will-change-transform"
@@ -437,7 +486,7 @@ export const CarouselProjectInfo = forwardRef<
         </p>
 
         {/* Stacked single-cell grid so outgoing & incoming layers share identical footprint */}
-        <div className="mt-1.5 grid grid-cols-1 grid-rows-1 items-start">
+        <div className="mt-4 grid grid-cols-1 grid-rows-1 items-start">
           {/* Layer A (from slot) */}
           <div key={fromItem.id} className="col-start-1 row-start-1">
             <div
@@ -457,7 +506,7 @@ export const CarouselProjectInfo = forwardRef<
             </div>
             <p
               ref={fromDescRef}
-              className="mt-1 text-[13.5px] leading-relaxed text-[#A5A7AD]"
+              className="mt-3 text-[13.5px] leading-relaxed text-[#A5A7AD]"
             >
               {fromItem.caption}
             </p>
@@ -486,7 +535,7 @@ export const CarouselProjectInfo = forwardRef<
               </div>
               <p
                 ref={toDescRef}
-                className="mt-1 text-[13.5px] leading-relaxed text-[#A5A7AD]"
+                className="mt-3 text-[13.5px] leading-relaxed text-[#A5A7AD]"
               >
                 {toItem.caption}
               </p>

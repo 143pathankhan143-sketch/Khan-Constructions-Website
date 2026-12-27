@@ -25,21 +25,21 @@ export const PORTFOLIO_CATEGORIES: readonly {
   label: string;
   count: number;
 }[] = [
-  { id: 'all', label: 'All Work', count: 14 },
-  { id: 'completed', label: 'Completed Buildings', count: 2 },
+  { id: 'all', label: 'All Work', count: 13 },
+  { id: 'completed', label: 'Completed Buildings', count: 1 },
   { id: 'rcc', label: 'RCC & Structural Work', count: 5 },
   { id: 'finishing', label: 'Interior & Finishing', count: 7 },
 ];
 
 /**
- * 14 genuine, watermark-free construction photographs supplied by the owner
+ * 13 genuine, watermark-free construction photographs supplied by the owner
  * in `Construction images.zip`. Exact duplicates, near-duplicate angles,
  * third-party branded images (#01, #07, #21, #96), ongoing-stage shots,
  * and 3D renders are excluded from the gallery.
  * Captions describe only the visibly verifiable construction work.
  */
 export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
-  // Completed Buildings (2)
+  // Completed Buildings (1)
   {
     id: 'completed-apartment-building',
     title: 'Multi-Storey Residential Apartment Building',
@@ -52,19 +52,6 @@ export const PORTFOLIO_ITEMS: readonly PortfolioItem[] = [
     alt: 'Completed multi-storey residential apartment building with brown and ivory elevation and glass balconies',
     objectPosition: 'object-center',
   },
-  {
-    id: 'completed-modern-duplex',
-    title: 'Modern Two-Storey Residence',
-    category: 'completed',
-    badgeLabel: 'Completed',
-    caption:
-      'Completed two-storey residence with taupe framed columns, stone cladding, steel railings, and recessed lighting.',
-    src: assetUrl('assets/portfolio/completed-modern-duplex.jpg'),
-    thumb: assetUrl('assets/portfolio/thumbs/completed-modern-duplex.webp'),
-    alt: 'Completed two-storey modern residence with taupe architectural framing, stone cladding, and steel railings',
-    objectPosition: 'object-[50%_28%]',
-  },
-
   // RCC & Structural Work (5)
   {
     id: 'site-rcc-multistorey',

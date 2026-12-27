@@ -19,40 +19,42 @@ afterEach(() => {
 
 describe('carouselTextSync math & choreography', () => {
   it('wraps indices circularly in both directions', () => {
-    expect(wrapIndex(0, 14)).toBe(0);
-    expect(wrapIndex(14, 14)).toBe(0);
-    expect(wrapIndex(-1, 14)).toBe(13);
-    expect(wrapIndex(-15, 14)).toBe(13);
-    expect(wrapIndex(29, 14)).toBe(1);
+    const count = PORTFOLIO_ITEMS.length;
+    expect(wrapIndex(0, count)).toBe(0);
+    expect(wrapIndex(count, count)).toBe(0);
+    expect(wrapIndex(-1, count)).toBe(count - 1);
+    expect(wrapIndex(-count - 2, count)).toBe(count - 2);
+    expect(wrapIndex(count * 2 + 1, count)).toBe(1);
   });
 
   it('resolves continuous drag positions across 0%, 25%, 50%, 75%, and 100%', () => {
-    expect(resolveCarouselPair(0, 14)).toMatchObject({
+    const count = PORTFOLIO_ITEMS.length;
+    expect(resolveCarouselPair(0, count)).toMatchObject({
       fromIndex: 0,
       toIndex: 1,
       fromSlot: 0,
       t: 0,
       activeIndex: 0,
     });
-    expect(resolveCarouselPair(0.25, 14)).toMatchObject({
+    expect(resolveCarouselPair(0.25, count)).toMatchObject({
       fromIndex: 0,
       toIndex: 1,
       t: 0.25,
       activeIndex: 0,
     });
-    expect(resolveCarouselPair(0.5, 14)).toMatchObject({
+    expect(resolveCarouselPair(0.5, count)).toMatchObject({
       fromIndex: 0,
       toIndex: 1,
       t: 0.5,
       activeIndex: 1,
     });
-    expect(resolveCarouselPair(0.75, 14)).toMatchObject({
+    expect(resolveCarouselPair(0.75, count)).toMatchObject({
       fromIndex: 0,
       toIndex: 1,
       t: 0.75,
       activeIndex: 1,
     });
-    expect(resolveCarouselPair(1.0, 14)).toMatchObject({
+    expect(resolveCarouselPair(1.0, count)).toMatchObject({
       fromIndex: 1,
       toIndex: 2,
       fromSlot: 1,
@@ -61,23 +63,24 @@ describe('carouselTextSync math & choreography', () => {
     });
   });
 
-  it('handles circular wraparound between Project 14 and Project 1 in both directions', () => {
-    const forwardWrap = resolveCarouselPair(13.6, 14);
-    expect(forwardWrap.fromIndex).toBe(13);
+  it('handles circular wraparound between Project 13 and Project 1 in both directions', () => {
+    const count = PORTFOLIO_ITEMS.length;
+    const forwardWrap = resolveCarouselPair(count - 0.4, count);
+    expect(forwardWrap.fromIndex).toBe(count - 1);
     expect(forwardWrap.toIndex).toBe(0);
     expect(forwardWrap.activeIndex).toBe(0);
     expect(forwardWrap.t).toBeCloseTo(0.6, 4);
 
-    const backwardWrap = resolveCarouselPair(-0.4, 14);
-    expect(backwardWrap.fromIndex).toBe(13);
+    const backwardWrap = resolveCarouselPair(-0.4, count);
+    expect(backwardWrap.fromIndex).toBe(count - 1);
     expect(backwardWrap.toIndex).toBe(0);
     expect(backwardWrap.activeIndex).toBe(0);
     expect(backwardWrap.t).toBeCloseTo(0.6, 4);
 
-    const backwardPastHalf = resolveCarouselPair(-0.65, 14);
-    expect(backwardPastHalf.fromIndex).toBe(13);
+    const backwardPastHalf = resolveCarouselPair(-0.65, count);
+    expect(backwardPastHalf.fromIndex).toBe(count - 1);
     expect(backwardPastHalf.toIndex).toBe(0);
-    expect(backwardPastHalf.activeIndex).toBe(13);
+    expect(backwardPastHalf.activeIndex).toBe(count - 1);
     expect(backwardPastHalf.t).toBeCloseTo(0.35, 4);
   });
 
@@ -132,10 +135,69 @@ describe('carouselTextSync math & choreography', () => {
 
     tl.kill();
   });
+
+  it('tweened status mask width follows the visible status without reserving hidden width', () => {
+    const fromStatus = document.createElement('span');
+    const toStatus = document.createElement('span');
+
+    // Wider incoming status: hold the outgoing width while it is visible,
+    // then adjust only during the blank interval before incoming enters.
+    const growMask = document.createElement('span');
+    const growTl = createCarouselTextTimeline(
+      { fromStatus, toStatus, fromWords: [], toWords: [], fromLines: [], toLines: [] },
+      { sameStatus: false, statusMask: growMask, fromStatusWidth: 80, toStatusWidth: 140 },
+    );
+    growTl.progress(0);
+    expect(parseFloat(growMask.style.width)).toBeCloseTo(80, 1);
+    growTl.progress(0.42);
+    expect(parseFloat(growMask.style.width)).toBeCloseTo(80, 1);
+    growTl.progress(0.46);
+    expect(parseFloat(growMask.style.width)).toBeCloseTo(110, 1);
+    growTl.progress(0.5);
+    expect(parseFloat(growMask.style.width)).toBeCloseTo(140, 1);
+    growTl.progress(1);
+    expect(parseFloat(growMask.style.width)).toBeCloseTo(140, 1);
+    growTl.progress(0);
+    expect(parseFloat(growMask.style.width)).toBeCloseTo(80, 1);
+    growTl.kill();
+
+    // Narrower incoming status: never reserve the outgoing width while the
+    // incoming label is visible; reverse scrubbing restores the outgoing width.
+    const shrinkMask = document.createElement('span');
+    const shrinkTl = createCarouselTextTimeline(
+      { fromStatus, toStatus, fromWords: [], toWords: [], fromLines: [], toLines: [] },
+      { sameStatus: false, statusMask: shrinkMask, fromStatusWidth: 140, toStatusWidth: 80 },
+    );
+    shrinkTl.progress(0);
+    expect(parseFloat(shrinkMask.style.width)).toBeCloseTo(140, 1);
+    shrinkTl.progress(0.42);
+    expect(parseFloat(shrinkMask.style.width)).toBeCloseTo(140, 1);
+    shrinkTl.progress(0.46);
+    expect(parseFloat(shrinkMask.style.width)).toBeCloseTo(110, 1);
+    shrinkTl.progress(0.5);
+    expect(parseFloat(shrinkMask.style.width)).toBeCloseTo(80, 1);
+    shrinkTl.progress(1);
+    expect(parseFloat(shrinkMask.style.width)).toBeCloseTo(80, 1);
+    shrinkTl.progress(0);
+    expect(parseFloat(shrinkMask.style.width)).toBeCloseTo(140, 1);
+    shrinkTl.kill();
+
+    // Identical status: width stays exactly at the visible text width (no hidden reservation).
+    const sameMask = document.createElement('span');
+    const sameTl = createCarouselTextTimeline(
+      { fromStatus, toStatus, fromWords: [], toWords: [], fromLines: [], toLines: [] },
+      { sameStatus: true, statusMask: sameMask, fromStatusWidth: 120, toStatusWidth: 120 },
+    );
+    sameTl.progress(0);
+    sameTl.progress(0.5);
+    sameTl.progress(1);
+    expect(parseFloat(sameMask.style.width)).toBeCloseTo(120, 1);
+    sameTl.kill();
+  });
 });
 
 describe('CarouselProjectInfo component', () => {
-  it('renders NumberFlow counter, stationary / 14, and a single accessible semantic project readout', () => {
+  it('renders NumberFlow counter, stationary / 13, and a single accessible semantic project readout', () => {
     const { container } = render(
       <CarouselProjectInfo
         items={PORTFOLIO_ITEMS}
@@ -145,7 +207,7 @@ describe('CarouselProjectInfo component', () => {
     );
 
     expect(container.textContent).toContain('01');
-    expect(container.textContent).toContain('/ 14');
+    expect(container.textContent).toContain('/ 13');
 
     const headings = screen.getAllByRole('heading', { level: 3 });
     expect(headings).toHaveLength(1);
@@ -156,7 +218,7 @@ describe('CarouselProjectInfo component', () => {
     expect(visualLayer).toBeTruthy();
   });
 
-  it('scrubs forward, freezes mid-transition, reverses, and wraps 14 -> 01 without stale text', () => {
+  it('scrubs forward, freezes mid-transition, reverses, and wraps 13 -> 01 without stale text', () => {
     const ref = createRef<CarouselProjectInfoHandle>();
     const { container } = render(
       <CarouselProjectInfo
@@ -200,11 +262,11 @@ describe('CarouselProjectInfo component', () => {
     );
     expect(stage.style.opacity).toBe('1');
 
-    // 3. Forward circular wraparound: Project 14 (13) -> Project 01 (14)
+    // 3. Forward circular wraparound: Project 13 -> Project 01
     act(() => {
       ref.current?.update({
-        position: 13.7,
-        target: 14.0,
+        position: PORTFOLIO_ITEMS.length - 0.3,
+        target: PORTFOLIO_ITEMS.length,
         velocity: 0.8,
         isDragging: false,
         count: PORTFOLIO_ITEMS.length,
@@ -214,7 +276,7 @@ describe('CarouselProjectInfo component', () => {
       PORTFOLIO_ITEMS[0].title,
     );
 
-    // 4. Backward circular wraparound: Project 01 (0) -> Project 14 (-1)
+    // 4. Backward circular wraparound: Project 01 -> Project 13
     act(() => {
       ref.current?.update({
         position: -0.9,
@@ -225,7 +287,7 @@ describe('CarouselProjectInfo component', () => {
       });
     });
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
-      PORTFOLIO_ITEMS[13].title,
+      PORTFOLIO_ITEMS[PORTFOLIO_ITEMS.length - 1].title,
     );
   });
 
@@ -318,7 +380,7 @@ describe('CarouselProjectInfo component', () => {
       PORTFOLIO_ITEMS[5].title,
     );
 
-    // Switch to Completed Buildings subset (2 items)
+    // Switch to Completed Buildings subset (1 item)
     const completedSubset = PORTFOLIO_ITEMS.filter((item) => item.category === 'completed');
     rerender(
       <CarouselProjectInfo
@@ -329,9 +391,100 @@ describe('CarouselProjectInfo component', () => {
       />,
     );
     expect(container.textContent).toContain('01');
-    expect(container.textContent).toContain('/ 02');
+    expect(container.textContent).toContain('/ 01');
     expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
       completedSubset[0].title,
     );
+  });
+
+  it('renders one compact content-sized metadata group with 8px gaps and 16px/12px vertical rhythm', () => {
+    const { container } = render(
+      <CarouselProjectInfo
+        items={PORTFOLIO_ITEMS}
+        activeIndex={0}
+        reducedMotion={false}
+      />,
+    );
+
+    const stage = container.querySelector(
+      '[data-testid="carousel-project-info"]',
+    ) as HTMLElement | null;
+    // Description column is capped near 900px on desktop with responsive padding.
+    expect(stage?.className).toContain('max-w-[900px]');
+    expect(stage?.className).toContain('px-4');
+
+    const meta = container.querySelector('.project-meta');
+    expect(meta).toBeTruthy();
+    expect(meta?.tagName.toLowerCase()).toBe('p');
+    // Status, separator and counter stay in the same group (never centered independently).
+    expect(meta?.querySelector('.kc-carousel-status-mask')).toBeTruthy();
+    expect(meta?.textContent).toContain('·');
+    expect(meta?.textContent).toContain('/ 13');
+
+    // Metadata row -> title = 16px, title -> description = 12px.
+    const stack = meta?.nextElementSibling as HTMLElement | null;
+    expect(stack?.className).toContain('mt-4');
+    const desc = stack?.querySelector('p');
+    expect(desc?.className).toContain('mt-3');
+  });
+
+  it('measures different status widths and scrubs the mask without reserving hidden width', () => {
+    const getBoundingClientRectSpy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function mockRect(this: HTMLElement) {
+        const isWide = (this.textContent ?? '').includes('RCC');
+        return {
+          width: isWide ? 140 : 80,
+          height: 12,
+          top: 0,
+          left: 0,
+          right: isWide ? 140 : 80,
+          bottom: 12,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        } as DOMRect;
+      });
+
+    const items = [
+      PORTFOLIO_ITEMS[0],
+      { ...PORTFOLIO_ITEMS[2], id: 'test-rcc-status', badgeLabel: 'RCC & Structure' },
+    ];
+    const ref = createRef<CarouselProjectInfoHandle>();
+    const { container } = render(
+      <CarouselProjectInfo
+        ref={ref}
+        items={items}
+        activeIndex={0}
+        reducedMotion={false}
+      />,
+    );
+
+    const mask = container.querySelector('.kc-carousel-status-mask') as HTMLElement | null;
+    expect(mask?.style.width).toBe('80px');
+
+    act(() => {
+      ref.current?.update({
+        position: 0.75,
+        target: 0.75,
+        velocity: 0,
+        isDragging: true,
+        count: items.length,
+      });
+    });
+    expect(mask?.style.width).toBe('140px');
+
+    act(() => {
+      ref.current?.update({
+        position: 0,
+        target: 0,
+        velocity: 0,
+        isDragging: true,
+        count: items.length,
+      });
+    });
+    expect(mask?.style.width).toBe('80px');
+
+    getBoundingClientRectSpy.mockRestore();
   });
 });

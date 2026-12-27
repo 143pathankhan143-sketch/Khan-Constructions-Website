@@ -42,7 +42,7 @@ interface ProjectsShowcaseSectionProps {
  * gesture-driven Yet Another React Lightbox (pinch/scroll zoom, drag/swipe,
  * pull-down/backdrop/Escape to close).
  *
- * SSR/SEO & No-WebGL safe: prerenders all 14 verified photographs as semantic
+ * SSR/SEO & No-WebGL safe: prerenders all 13 verified photographs as semantic
  * <article> cards and falls back silently only when WebGL2 is unavailable.
  */
 export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = ({
@@ -350,7 +350,7 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
             )}
           </div>
         ) : (
-          /* Silent SSR / No-WebGL2 fallback (ensures SEO & browsers without WebGL2 still see all 14 photos) */
+          /* Silent SSR / No-WebGL2 fallback (ensures SEO & browsers without WebGL2 still see all 13 photos) */
           <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 xl:px-14">
             <div className={`grid gap-5 ${gridColsClass}`}>
               {visibleItems.map((item, index) => (
