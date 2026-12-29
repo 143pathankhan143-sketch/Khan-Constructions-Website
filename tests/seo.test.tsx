@@ -30,7 +30,7 @@ describe('SSR Prerender & Semantic SEO Integrity', () => {
     // Real business facts and new capabilities visible immediately in SSR HTML
     expect(html).toContain('Ismail Khan');
     expect(html).toContain('30+ Years');
-    expect(html).toContain('100+');
+    expect(html).toContain('500+');
     expect(html).toContain('Teli Galli, Latur, Maharashtra, India');
     expect(html).toContain('Commercial Construction');
     expect(html).toContain('Excavation and Foundation');
@@ -40,5 +40,9 @@ describe('SSR Prerender & Semantic SEO Integrity', () => {
     expect(html).toContain('Plumbing and Electrical Coordination');
     expect(html).toContain('Painting and Finishing');
     expect(html).toContain('Interior Finishing');
+    expect(html).toContain('Building Repair &amp; Restoration');
+    expect(html).toContain('RCC Frame Repair');
+    expect(html).not.toContain('Column Strengthening');
+    expect(html).not.toContain('Structural Retrofitting');
   });
 });

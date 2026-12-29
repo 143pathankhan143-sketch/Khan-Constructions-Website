@@ -56,13 +56,15 @@ async function main() {
     'Khan Constructions',
     'Ismail Khan',
     '30+ Years',
-    '100+',
+    '500+',
     '+91 9730785397',
     'Teli Galli, Latur, Maharashtra, India',
     'Commercial Construction',
     'Waterproofing',
     'Flooring and Tiling',
     'Reinforcement and Shuttering',
+    'Building Repair &amp; Restoration',
+    'RCC Frame Repair',
   ];
   for (const phrase of requiredPhrases) {
     if (!appHtml.includes(phrase)) {

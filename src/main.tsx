@@ -9,6 +9,7 @@ import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import './styles/tokens.css';
 import './styles/hero.css';
+import './styles/repair.css';
 import { App } from './App';
 
 const container = document.getElementById('root')!;

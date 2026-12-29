@@ -116,7 +116,7 @@ describe('ProjectsShowcaseSection', () => {
 
     expect(PORTFOLIO_ITEMS).toHaveLength(13);
     expect(screen.getByText('30+ Years')).toBeVisible();
-    expect(screen.getAllByText('100+').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('500+').length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByRole('tab', { name: /Ongoing Construction/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Curved$/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Grid$/i })).toBeNull();

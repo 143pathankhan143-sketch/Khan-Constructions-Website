@@ -487,9 +487,8 @@ export const SERVICES: readonly ServiceItem[] = [
 // ---------------------------------------------------------------------------
 // Repair & Structural Rehabilitation catalog
 // ---------------------------------------------------------------------------
-// This is the proposed Phase 1 data layer. Existing SERVICES above remains the
-// current public catalog. The new primary-group mapping and every repair item
-// stay draft until the owner explicitly approves publication.
+// Existing SERVICES above remains the canonical public catalog. Primary-group
+// mappings are published explicitly; unverified repair specialists stay draft.
 
 export type ServicePublicationStatus = 'draft' | 'published' | 'hidden';
 
@@ -510,7 +509,9 @@ export interface ServiceImageReference {
 export interface RepairServiceItem {
   id: string;
   title: string;
-  /** Required per individual service; all proposed items default to false. */
+  /** Concise public scope copy for confirmed repair services. */
+  summary?: string;
+  /** Required per individual service; unverified specialist items default to false. */
   ownerConfirmed: boolean;
   publicationStatus: ServicePublicationStatus;
   /** Structural work may need a qualified engineer even when this is false. */
@@ -522,6 +523,15 @@ export interface RepairServiceItem {
   imageReference?: ServiceImageReference;
   /** Metadata only; no 3D model or asset is implied. */
   threeGroupId?: string;
+}
+
+export interface RepairInquiryOption {
+  id: string;
+  number: string;
+  title: string;
+  summary: string;
+  category: 'repair';
+  repairCategory: string;
 }
 
 export interface RepairSubcategory {
@@ -565,12 +575,34 @@ const draftRepairService = (
   relatedExistingServiceIds,
 });
 
+/**
+ * Explicitly confirmed general repair capabilities. Specialist structural,
+ * electrical and plumbing repairs intentionally continue to use the draft
+ * helper above so they are preserved internally without public claims.
+ */
+const confirmedRepairService = (
+  id: string,
+  title: string,
+  summary: string,
+  requiresEngineerAssessment = false,
+  relatedExistingServiceIds?: readonly string[],
+): RepairServiceItem => ({
+  ...draftRepairService(id, title, requiresEngineerAssessment, relatedExistingServiceIds),
+  ownerConfirmed: true,
+  publicationStatus: 'published',
+  summary,
+});
+
 export const REPAIR_SUBCATEGORIES: readonly RepairSubcategory[] = [
   {
     id: 'rcc-structural-frame-repair',
     title: 'RCC Structural & Frame Repair',
     items: [
-      draftRepairService('repair-rcc-01', 'RCC Frame Repair'),
+      confirmedRepairService(
+        'repair-rcc-01',
+        'RCC Frame Repair',
+        'Repair of damaged building frames and associated civil work, planned around the visible condition of the property and its approved requirements.',
+      ),
       draftRepairService('repair-rcc-02', 'RCC Column Repair'),
       draftRepairService('repair-rcc-03', 'RCC Beam Repair'),
       draftRepairService('repair-rcc-04', 'RCC Slab Repair'),
@@ -594,9 +626,13 @@ export const REPAIR_SUBCATEGORIES: readonly RepairSubcategory[] = [
     id: 'civil-general-building-repair',
     title: 'Civil & General Building Repair',
     items: [
-      draftRepairService('repair-civil-01', 'Brickwork Repair', false, [
-        'brickwork-and-masonry',
-      ]),
+      confirmedRepairService(
+        'repair-civil-01',
+        'Brickwork Repair',
+        'Repair and reconstruction of damaged brick masonry, including replacement of deteriorated sections and clean finishing of affected wall areas.',
+        false,
+        ['brickwork-and-masonry'],
+      ),
       draftRepairService('repair-civil-02', 'Blockwork Repair'),
       draftRepairService('repair-civil-03', 'Masonry Restoration', false, [
         'brickwork-and-masonry',
@@ -604,12 +640,20 @@ export const REPAIR_SUBCATEGORIES: readonly RepairSubcategory[] = [
       draftRepairService('repair-civil-04', 'Internal Wall Crack Repair'),
       draftRepairService('repair-civil-05', 'External Wall Crack Repair'),
       draftRepairService('repair-civil-06', 'Damaged Wall Reconstruction'),
-      draftRepairService('repair-civil-07', 'Internal Plaster Repair', false, [
-        'cement-plastering',
-      ]),
-      draftRepairService('repair-civil-08', 'External Plaster Repair', false, [
-        'cement-plastering',
-      ]),
+      confirmedRepairService(
+        'repair-civil-07',
+        'Internal Plaster Repair',
+        'Repair of damaged internal cement plaster, including removal of loose material and preparation of affected wall surfaces for a clean finish.',
+        false,
+        ['cement-plastering'],
+      ),
+      confirmedRepairService(
+        'repair-civil-08',
+        'External Plaster Repair',
+        'Repair of weathered external plaster and affected wall surfaces, with preparation for suitable exterior finishing.',
+        false,
+        ['cement-plastering'],
+      ),
       draftRepairService('repair-civil-09', 'Ceiling Plaster Repair', false, [
         'cement-plastering',
       ]),
@@ -632,9 +676,13 @@ export const REPAIR_SUBCATEGORIES: readonly RepairSubcategory[] = [
     id: 'waterproofing-leakage-repair',
     title: 'Waterproofing & Leakage Repair',
     items: [
-      draftRepairService('repair-waterproofing-01', 'Terrace Waterproofing', false, [
-        'waterproofing',
-      ]),
+      confirmedRepairService(
+        'repair-waterproofing-01',
+        'Terrace Waterproofing',
+        'Waterproofing treatment for terrace surfaces as part of a property-specific repair assessment, using the existing waterproofing capability.',
+        false,
+        ['waterproofing'],
+      ),
       draftRepairService('repair-waterproofing-02', 'Roof Leakage Repair', false, [
         'waterproofing',
       ]),
@@ -668,8 +716,16 @@ export const REPAIR_SUBCATEGORIES: readonly RepairSubcategory[] = [
     id: 'interior-exterior-restoration',
     title: 'Interior & Exterior Restoration',
     items: [
-      draftRepairService('repair-restoration-01', 'Interior Surface Restoration'),
-      draftRepairService('repair-restoration-02', 'Exterior Surface Restoration'),
+      confirmedRepairService(
+        'repair-restoration-01',
+        'Interior Surface Restoration',
+        'Restoration of interior wall and ceiling surfaces, including cleaning, repair and preparation for repainting or finishing.',
+      ),
+      confirmedRepairService(
+        'repair-restoration-02',
+        'Exterior Surface Restoration',
+        'Restoration of weathered exterior wall surfaces and affected finishes, with work planned around the existing building condition.',
+      ),
       draftRepairService('repair-restoration-03', 'POP Repair', false, [
         'pop-and-false-ceiling',
       ]),
@@ -699,8 +755,16 @@ export const REPAIR_SUBCATEGORIES: readonly RepairSubcategory[] = [
     id: 'complete-building-renovation-rehabilitation',
     title: 'Complete Building Renovation & Rehabilitation',
     items: [
-      draftRepairService('repair-renovation-01', 'Old Building Restoration'),
-      draftRepairService('repair-renovation-02', 'Complete House Repair'),
+      confirmedRepairService(
+        'repair-renovation-01',
+        'Old Building Restoration',
+        'Restoration of older residential or commercial properties, focusing on general repair, surface renewal and practical renovation requirements.',
+      ),
+      confirmedRepairService(
+        'repair-renovation-02',
+        'Complete House Repair',
+        'General repair work for houses, including civil repairs, plaster, finishing and coordinated renovation work based on site condition.',
+      ),
       draftRepairService('repair-renovation-03', 'Residential Building Rehabilitation'),
       draftRepairService('repair-renovation-04', 'Commercial Building Repair'),
       draftRepairService('repair-renovation-05', 'Complete Interior Renovation'),
@@ -712,7 +776,11 @@ export const REPAIR_SUBCATEGORIES: readonly RepairSubcategory[] = [
         'plumbing-and-electrical-coordination',
       ]),
       draftRepairService('repair-renovation-09', 'Partial Building Reconstruction'),
-      draftRepairService('repair-renovation-10', 'Complete Turnkey Renovation'),
+      confirmedRepairService(
+        'repair-renovation-10',
+        'Complete Turnkey Renovation',
+        'Coordinated renovation of a property, bringing general repair, civil work, finishing and turnkey execution together under one project plan.',
+      ),
     ],
   },
 ];
@@ -722,19 +790,25 @@ export const REPAIR_SERVICE_GROUP: PrimaryServiceGroup = {
   number: '03',
   title: 'Complete Building Repair & Structural Rehabilitation',
   shortTitle: 'Building Repair & Restoration',
-  tagline: 'Restore. Strengthen. Rebuild.',
+  tagline: 'Restore. Repair. Rebuild.',
   shortDescription:
-    'Comprehensive building repair and restoration solutions for existing residential and commercial properties, including RCC frame repairs, civil repairs, and building rehabilitation.',
+    'General building repair, restoration and frame repair for existing properties in Latur, planned around the condition and requirements of each property.',
   detailedDescription:
-    'Khan Constructions offers building repair and restoration services for existing structures. From damaged RCC frames, columns, beams, and slabs to deteriorated walls and building surfaces, our approach focuses on practical workmanship, careful execution, and project-specific repair requirements.\n\nStructural repair and strengthening work must be executed according to qualified engineering assessments and approved specifications wherever required.',
+    'Khan Constructions provides comprehensive building repair and restoration services for existing properties in Latur. Our work includes general building repairs, restoration and frame repair, with project-specific execution based on the condition and requirements of the property.\n\nFor specialized structural work, qualified engineering assessment and approved specifications are required where applicable.',
   serviceIds: [],
   subcategories: REPAIR_SUBCATEGORIES,
-  ownerConfirmed: false,
-  publicationStatus: 'draft',
+  ownerConfirmed: true,
+  publicationStatus: 'published',
   inquiryCategory: 'Building Repair & Restoration',
   seoMetadata: {
-    // Keywords remain empty until the corresponding services are confirmed.
-    keywords: [],
+    title: 'Building Repair & Restoration in Latur | Khan Constructions',
+    description:
+      'General building repair, restoration and frame repair in Latur by Khan Constructions, with qualified engineering assessment for specialized structural work where applicable.',
+    keywords: [
+      'Building Repair Contractor in Latur',
+      'Building Restoration Services in Latur',
+      'House Renovation in Latur',
+    ],
   },
 };
 
@@ -755,7 +829,7 @@ export const PRIMARY_SERVICE_GROUPS: readonly PrimaryServiceGroup[] = [
     ],
     subcategories: [],
     ownerConfirmed: true,
-    publicationStatus: 'draft',
+    publicationStatus: 'published',
   },
   {
     id: 'civil-structural-work',
@@ -769,7 +843,7 @@ export const PRIMARY_SERVICE_GROUPS: readonly PrimaryServiceGroup[] = [
     ],
     subcategories: [],
     ownerConfirmed: true,
-    publicationStatus: 'draft',
+    publicationStatus: 'published',
   },
   REPAIR_SERVICE_GROUP,
   {
@@ -784,7 +858,7 @@ export const PRIMARY_SERVICE_GROUPS: readonly PrimaryServiceGroup[] = [
     ],
     subcategories: [],
     ownerConfirmed: true,
-    publicationStatus: 'draft',
+    publicationStatus: 'published',
   },
   {
     id: 'electrical-plumbing-coordination',
@@ -793,7 +867,7 @@ export const PRIMARY_SERVICE_GROUPS: readonly PrimaryServiceGroup[] = [
     serviceIds: ['plumbing-and-electrical-coordination'],
     subcategories: [],
     ownerConfirmed: true,
-    publicationStatus: 'draft',
+    publicationStatus: 'published',
   },
   {
     id: 'renovation-exterior-work',
@@ -802,7 +876,7 @@ export const PRIMARY_SERVICE_GROUPS: readonly PrimaryServiceGroup[] = [
     serviceIds: ['waterproofing', 'painting-and-finishing'],
     subcategories: [],
     ownerConfirmed: true,
-    publicationStatus: 'draft',
+    publicationStatus: 'published',
   },
   {
     id: 'construction-management',
@@ -824,7 +898,7 @@ export const PRIMARY_SERVICE_GROUPS: readonly PrimaryServiceGroup[] = [
     ],
     subcategories: [],
     ownerConfirmed: true,
-    publicationStatus: 'draft',
+    publicationStatus: 'published',
   },
 ];
 
@@ -845,4 +919,40 @@ export const getPublishedRepairServices = (): readonly RepairServiceItem[] =>
   );
 
 export const getPublishedPrimaryServiceGroups = (): readonly PrimaryServiceGroup[] =>
-  PRIMARY_SERVICE_GROUPS.filter(isServicePublished);
+  PRIMARY_SERVICE_GROUPS.filter(isServicePublished).map((group) =>
+    group.id === REPAIR_SERVICE_GROUP.id
+      ? { ...group, subcategories: getPublishedRepairSubcategories() }
+      : group,
+  );
+
+/**
+ * Contact options include the general repair group and only its confirmed
+ * public items. Draft specialist records never enter the inquiry combobox.
+ */
+export const getRepairInquiryOptions = (): RepairInquiryOption[] => {
+  const groupTitle = REPAIR_SERVICE_GROUP.shortTitle ?? REPAIR_SERVICE_GROUP.title;
+  const publishedItems = REPAIR_SUBCATEGORIES.flatMap((subcategory) =>
+    subcategory.items
+      .filter(isServicePublished)
+      .map((item) => ({ item, subcategoryTitle: subcategory.title })),
+  );
+
+  return [
+    {
+      id: REPAIR_SERVICE_GROUP.id,
+      number: REPAIR_SERVICE_GROUP.number,
+      title: groupTitle,
+      summary: REPAIR_SERVICE_GROUP.shortDescription ?? '',
+      category: 'repair',
+      repairCategory: groupTitle,
+    },
+    ...publishedItems.map(({ item, subcategoryTitle }, index) => ({
+      id: item.id,
+      number: `${REPAIR_SERVICE_GROUP.number}.${String(index + 1).padStart(2, '0')}`,
+      title: item.title,
+      summary: item.summary ?? '',
+      category: 'repair' as const,
+      repairCategory: subcategoryTitle,
+    })),
+  ];
+};

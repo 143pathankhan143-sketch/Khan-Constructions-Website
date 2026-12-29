@@ -95,13 +95,13 @@ describe('Premium Motion Tokens & Typography Animation Architecture', () => {
     handle.destroy();
   });
 
-  it('renders Selected Works scroll-fill segments with exact 100+ verified metric', () => {
+  it('renders Selected Works scroll-fill segments with exact 500+ verified metric', () => {
     const { container } = render(
       <ProjectsShowcaseSection reducedMotion={true} onRequestPortfolio={vi.fn()} />,
     );
     expect(container.querySelectorAll('[data-fill-segment]')).toHaveLength(2);
-    expect(container.querySelector('[data-fill-solid]')?.textContent).toBe('100+');
-    expect(screen.getByRole('heading', { name: /100\+ Completed Projects.*Decades of Trust/i })).toBeVisible();
+    expect(container.querySelector('[data-fill-solid]')?.textContent).toBe('500+');
+    expect(screen.getByRole('heading', { name: /500\+ Completed Projects.*Decades of Trust/i })).toBeVisible();
   });
 
   it('renders ScrollFillText reduced-motion safe without hiding text', () => {
@@ -117,10 +117,10 @@ describe('Premium Motion Tokens & Typography Animation Architecture', () => {
 
   it('renders AnimatedCounter with tabular-nums and sr-only final label', () => {
     const { container } = render(
-      <AnimatedCounter to={100} suffix="+" reducedMotion={true} />,
+      <AnimatedCounter to={500} suffix="+" reducedMotion={true} />,
     );
     expect(container.firstElementChild).toHaveClass('tabular-nums');
-    expect(container.querySelector('.sr-only')?.textContent).toBe('100+');
+    expect(container.querySelector('.sr-only')?.textContent).toBe('500+');
   });
 
   it('renders AboutSection founder underline and pillar title markers', () => {

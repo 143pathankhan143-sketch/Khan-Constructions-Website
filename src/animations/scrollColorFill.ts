@@ -60,7 +60,7 @@ export function createScrollColorFill(
       },
     });
 
-    // If a solid lead token (e.g. "100+") precedes text segments, warm it first
+    // If a solid lead token (e.g. "500+") precedes text segments, warm it first
     solids.forEach((el) => {
       const startColor = el.dataset.fillStart || '#8B8F99';
       const endColor = el.dataset.fillEnd || '#F4F1EB';

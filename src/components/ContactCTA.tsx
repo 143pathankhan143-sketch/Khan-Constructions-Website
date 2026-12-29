@@ -9,10 +9,11 @@ import {
 import {
   BUSINESS_INFO,
   NAV_ITEMS,
+  getRepairWhatsAppMessage,
   getWhatsAppHref,
   type NavItem,
 } from '../data/businessInfo';
-import { SERVICES } from '../data/services';
+import { SERVICES, REPAIR_SERVICE_GROUP, getRepairInquiryOptions } from '../data/services';
 import {
   MOTION_DURATION,
   MOTION_EASE,
@@ -25,6 +26,9 @@ import { BrandMark } from './BrandMark';
 import { useFallingFooter } from './FallingText';
 import { ServiceCombobox } from './ServiceCombobox';
 import { WhatsAppIcon } from './WhatsAppIcon';
+
+const REPAIR_INQUIRY_OPTIONS = getRepairInquiryOptions();
+const INQUIRY_SERVICES = [...SERVICES, ...REPAIR_INQUIRY_OPTIONS];
 
 const renderFallWords = (text: string) =>
   text
@@ -86,12 +90,19 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
   }, [selectedService]);
 
   const draftedMessage = useMemo(() => {
-    const parts = [
-      `Hello ${BUSINESS_INFO.owner},`,
-      `I would like to discuss a construction inquiry with ${BUSINESS_INFO.company}.`,
-    ];
+    const repairOption = REPAIR_INQUIRY_OPTIONS.find((option) => option.title === service);
+    const isRepairInquiry = Boolean(repairOption);
+    const parts = isRepairInquiry
+      ? getRepairWhatsAppMessage(
+          repairOption?.repairCategory,
+          repairOption && repairOption.id !== REPAIR_SERVICE_GROUP.id ? repairOption.title : undefined,
+        ).split('\n')
+      : [
+          `Hello ${BUSINESS_INFO.owner},`,
+          `I would like to discuss a construction inquiry with ${BUSINESS_INFO.company}.`,
+        ];
     if (name.trim()) parts.push(`Name: ${name.trim()}`);
-    if (service.trim()) parts.push(`Service Required: ${service.trim()}`);
+    if (service.trim() && !isRepairInquiry) parts.push(`Service Required: ${service.trim()}`);
     if (location.trim()) parts.push(`Project Location: ${location.trim()}`);
     if (notes.trim()) parts.push(`Project Details: ${notes.trim()}`);
     return parts.join('\n');
@@ -293,7 +304,7 @@ export const ContactCTA: React.FC<ContactCTAProps> = ({
               <ServiceCombobox
                 id="inquiry-service"
                 label="Service Needed"
-                services={SERVICES}
+                services={INQUIRY_SERVICES}
                 value={service}
                 onChange={setService}
               />

@@ -1,4 +1,6 @@
+# Repository/project-site guidance for /Khan-Constructions-Website/.
+# GitHub Pages project-site robots.txt does not replace the github.io host-level robots.txt.
 User-agent: *
-Allow: /
+Allow: /Khan-Constructions-Website/
 
 Sitemap: https://143pathankhan143-sketch.github.io/Khan-Constructions-Website/sitemap.xml
