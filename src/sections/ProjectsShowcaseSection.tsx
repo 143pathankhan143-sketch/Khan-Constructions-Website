@@ -178,7 +178,7 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
                 data-fill-end="#F4F1EB"
                 className="tabular-nums text-[#F4F1EB]"
               >
-                100+
+                500+
               </span>{' '}
               <span data-fill-segment="" className="kc-fill-segment">
                 Completed Projects.
@@ -240,7 +240,7 @@ export const ProjectsShowcaseSection: React.FC<ProjectsShowcaseSectionProps> = (
           <div className="bg-[#15171C] px-6 py-7">
             <p className="kc-font-display text-[clamp(2rem,3vw,2.6rem)] font-bold leading-none text-[#F4F1EB]">
               <AnimatedCounter
-                to={100}
+                to={500}
                 suffix="+"
                 mode="roll"
                 duration={1.75}

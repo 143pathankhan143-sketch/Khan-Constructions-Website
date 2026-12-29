@@ -1,11 +1,18 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
-import type { ServiceItem } from '../data/services';
+export interface ServiceComboboxItem {
+  id: string;
+  number: string;
+  title: string;
+  summary: string;
+  category: string;
+  repairCategory?: string;
+}
 
 interface ServiceComboboxProps {
   id: string;
   label: string;
-  services: readonly ServiceItem[];
+  services: readonly ServiceComboboxItem[];
   value: string;
   onChange: (serviceTitle: string) => void;
 }

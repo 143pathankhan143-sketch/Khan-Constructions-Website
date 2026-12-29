@@ -26,17 +26,44 @@ import { createStaggerBatch } from '../animations/staggerReveal';
 import { AnimatedCounter } from '../components/animations/AnimatedCounter';
 import { RevealHeading } from '../components/animations/RevealHeading';
 import { RevealText } from '../components/animations/RevealText';
+import { RepairServicesAccordion } from '../components/RepairServicesAccordion';
 import { getWhatsAppHref } from '../data/businessInfo';
 import {
+  REPAIR_SERVICE_GROUP,
   SERVICES,
   SERVICE_CATEGORIES,
   SERVICE_CATEGORY_LABELS,
+  getPublishedPrimaryServiceGroups,
+  getPublishedRepairServices,
+  type PrimaryServiceGroup,
   type ServiceCategory,
 } from '../data/services';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const INITIAL_ALL_COUNT = 6;
+const PUBLISHED_PRIMARY_SERVICE_GROUPS = getPublishedPrimaryServiceGroups();
+const PUBLISHED_REPAIR_GROUP = PUBLISHED_PRIMARY_SERVICE_GROUPS.find(
+  (group) => group.id === REPAIR_SERVICE_GROUP.id,
+);
+const PUBLISHED_REPAIR_COUNT = PUBLISHED_REPAIR_GROUP
+  ? getPublishedRepairServices().length
+  : 0;
+
+type ServiceFilter = ServiceCategory | 'repair';
+
+const SERVICE_TABS = [
+  ...SERVICE_CATEGORIES,
+  ...(PUBLISHED_REPAIR_COUNT > 0
+    ? [
+        {
+          id: 'repair' as const,
+          label: 'Repair & Restoration',
+          count: PUBLISHED_REPAIR_COUNT,
+        },
+      ]
+    : []),
+];
 
 interface ServicesSectionProps {
   reducedMotion: boolean;
@@ -49,7 +76,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
   onInquireService,
   onLightboxChange,
 }) => {
-  const [activeCategory, setActiveCategory] = useState<ServiceCategory>('all');
+  const [activeCategory, setActiveCategory] = useState<ServiceFilter>('all');
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [flippedId, setFlippedId] = useState<string | null>(null);
   const [forceFrontId, setForceFrontId] = useState<string | null>(null);
@@ -63,14 +91,28 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
   const headerRef = useRef<HTMLDivElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
   const tabListRef = useRef<HTMLDivElement | null>(null);
-  const tabRefs = useRef<Partial<Record<ServiceCategory, HTMLButtonElement | null>>>({});
+  const tabRefs = useRef<Partial<Record<ServiceFilter, HTMLButtonElement | null>>>({});
   const lastFocusedRef = useRef<HTMLElement | null>(null);
   const hasMountedRef = useRef(false);
 
+  const selectedGroup = useMemo(
+    () => PUBLISHED_PRIMARY_SERVICE_GROUPS.find((group) => group.id === activeGroupId) ?? null,
+    [activeGroupId],
+  );
+
   const activeServices = useMemo(() => {
+    if (activeCategory === 'repair') return [];
+    if (selectedGroup) {
+      return selectedGroup.serviceIds.flatMap((serviceId) => {
+        const service = SERVICES.find((item) => item.id === serviceId);
+        return service ? [service] : [];
+      });
+    }
     if (activeCategory === 'all') return SERVICES;
     return SERVICES.filter((service) => service.category === activeCategory);
-  }, [activeCategory]);
+  }, [activeCategory, selectedGroup]);
+
+  const isRepairView = activeCategory === 'repair';
 
   const lightboxSlides = useMemo(
     () =>
@@ -87,11 +129,15 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
     [activeServices],
   );
 
-  const isCollapsedAll = activeCategory === 'all' && !showAll;
+  const isCollapsedAll = !selectedGroup && activeCategory === 'all' && !showAll;
   const hiddenCount = Math.max(0, SERVICES.length - INITIAL_ALL_COUNT);
 
   // Smooth sliding bronze underline indicator for the active category tab
   const updateIndicator = useCallback(() => {
+    if (activeGroupId || activeCategory === 'repair') {
+      setIndicatorStyle({ left: 0, width: 0 });
+      return;
+    }
     const activeBtn = tabRefs.current[activeCategory];
     const container = tabListRef.current;
     if (!activeBtn || !container) return;
@@ -101,7 +147,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
       left: btnRect.left - containerRect.left,
       width: btnRect.width,
     });
-  }, [activeCategory]);
+  }, [activeCategory, activeGroupId]);
 
   useLayoutEffect(() => {
     updateIndicator();
@@ -179,7 +225,8 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
       hasMountedRef.current = true;
       return;
     }
-    if (reducedMotion || !gridRef.current) {
+    if (reducedMotion) return;
+    if (!gridRef.current) {
       ScrollTrigger.refresh();
       return;
     }
@@ -209,7 +256,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
       tween.kill();
       window.clearTimeout(refreshId);
     };
-  }, [activeCategory, showAll, reducedMotion]);
+  }, [activeCategory, activeGroupId, showAll, reducedMotion]);
 
   // Escape flips back an open card when lightbox is closed
   useEffect(() => {
@@ -234,11 +281,41 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
     };
   }, [lightboxIndex, onLightboxChange]);
 
-  const handleCategoryChange = (category: ServiceCategory) => {
+  const handleCategoryChange = (category: ServiceFilter) => {
+    setActiveGroupId(null);
     setActiveCategory(category);
     setFlippedId(null);
     setForceFrontId(null);
     setLightboxIndex(null);
+  };
+
+  const handleGroupChange = (group: PrimaryServiceGroup) => {
+    if (group.id === REPAIR_SERVICE_GROUP.id) {
+      handleCategoryChange('repair');
+      return;
+    }
+    setActiveGroupId(group.id);
+    setActiveCategory('all');
+    setFlippedId(null);
+    setForceFrontId(null);
+    setLightboxIndex(null);
+  };
+
+  const handleTabListKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const currentIndex = SERVICE_TABS.findIndex((tab) => tab.id === activeCategory);
+    const nextIndex =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? SERVICE_TABS.length - 1
+          : event.key === 'ArrowRight'
+            ? (Math.max(currentIndex, 0) + 1) % SERVICE_TABS.length
+            : (Math.max(currentIndex, 0) - 1 + SERVICE_TABS.length) % SERVICE_TABS.length;
+    const nextTab = SERVICE_TABS[nextIndex];
+    tabRefs.current[nextTab.id]?.focus();
+    handleCategoryChange(nextTab.id);
   };
 
   const handleToggleExpand = () => {
@@ -343,24 +420,67 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           </RevealText>
         </div>
 
+        <details className="kc-service-group-index mt-8 rounded-[4px] border border-white/[0.08] bg-[#111317]">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[12px] font-medium uppercase tracking-[0.14em] text-[#B0B3BA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C58F] sm:px-5">
+            <span>Browse by service group</span>
+            <ChevronDown className="h-4 w-4 text-[#C9A66B]" aria-hidden="true" />
+          </summary>
+          <div
+            role="group"
+            aria-label="Primary service groups"
+            className="grid gap-2 border-t border-white/[0.08] p-3 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {PUBLISHED_PRIMARY_SERVICE_GROUPS.map((group) => {
+              const selected =
+                group.id === REPAIR_SERVICE_GROUP.id
+                  ? isRepairView
+                  : selectedGroup?.id === group.id;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => handleGroupChange(group)}
+                  className={`flex min-w-0 items-start gap-2.5 rounded-[3px] border px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C58F] ${
+                    selected
+                      ? 'border-[#C9A66B]/60 bg-[#C9A66B]/10 text-[#F5F5F5]'
+                      : 'border-white/[0.08] text-[#B0B3BA] hover:border-[#C9A66B]/45 hover:text-[#F5F5F5]'
+                  }`}
+                >
+                  <span className="kc-font-display shrink-0 text-[10.5px] font-semibold tracking-[0.14em] text-[#C9A66B]">
+                    {group.number}
+                  </span>
+                  <span className="min-w-0 break-words text-[12.5px] leading-snug">
+                    {group.title}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </details>
+
         {/* Category tabs with animated sliding gold indicator */}
         <div
           ref={tabListRef}
           role="tablist"
           aria-label="Filter services by discipline"
+          aria-orientation="horizontal"
+          onKeyDown={handleTabListKeyDown}
           className="relative mt-12 flex flex-wrap gap-x-7 gap-y-3 border-b border-white/[0.08]"
         >
-          {SERVICE_CATEGORIES.map((category) => {
-            const selected = activeCategory === category.id;
+          {SERVICE_TABS.map((category) => {
+            const selected = !activeGroupId && activeCategory === category.id;
             return (
               <button
                 key={category.id}
+                id={`services-tab-${category.id}`}
                 ref={(el) => {
                   tabRefs.current[category.id] = el;
                 }}
                 role="tab"
                 type="button"
                 aria-selected={selected}
+                aria-controls={category.id === 'repair' ? 'repair-services-panel' : 'services-panel'}
                 onClick={() => handleCategoryChange(category.id)}
                 className={`relative cursor-pointer pb-3.5 text-[13.5px] font-medium tracking-[0.01em] transition-colors duration-200 ${
                   selected
@@ -390,9 +510,12 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         {/* 3D Flip-Card Showcase Grid (3-col desktop / 2-col tablet / 1-col mobile) */}
         <div
           ref={gridRef}
+          id="services-panel"
           role="tabpanel"
-          aria-label={`${activeCategory} services`}
-          className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7"
+          aria-label={selectedGroup ? `${selectedGroup.title} services` : `${activeCategory} services`}
+          aria-labelledby={!selectedGroup && !isRepairView ? `services-tab-${activeCategory}` : undefined}
+          hidden={isRepairView}
+          className={`mt-10 ${isRepairView ? 'hidden' : 'grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7'}`}
         >
           {activeServices.map((service, index) => {
             const Icon = service.icon;
@@ -565,8 +688,17 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           })}
         </div>
 
+        <div hidden={!isRepairView} className={isRepairView ? 'block' : 'hidden'}>
+          <RepairServicesAccordion
+            id="repair-services-panel"
+            reducedMotion={reducedMotion}
+            onInquireService={onInquireService}
+            active={isRepairView}
+          />
+        </div>
+
         {/* Expand / Collapse button when viewing All Services */}
-        {activeCategory === 'all' && (
+        {activeCategory === 'all' && !selectedGroup && (
           <div className="mt-12 flex justify-center">
             <button
               type="button"
@@ -594,18 +726,20 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
         )}
 
         {/* Transparent imagery provenance disclosure */}
-        <p className="mx-auto mt-8 max-w-[760px] text-center text-[12px] leading-relaxed text-[#B0B3BA]/72">
-          Selected capability cards display illustrative imagery to visualize service scope and
-          are not represented as completed Khan Constructions projects. Authentic site photographs
-          appear on cards marked <span className="text-[#C9A66B]">Site Photo</span> and inside the{' '}
-          <a
-            href="#projects"
-            className="text-[#E4C58F] underline decoration-[#C9A66B]/40 underline-offset-4 transition-colors hover:text-[#F5F5F5]"
-          >
-            Selected Works
-          </a>{' '}
-          gallery below.
-        </p>
+        {!isRepairView && (
+          <p className="mx-auto mt-8 max-w-[760px] text-center text-[12px] leading-relaxed text-[#B0B3BA]/72">
+            Selected capability cards display illustrative imagery to visualize service scope and
+            are not represented as completed Khan Constructions projects. Authentic site photographs
+            appear on cards marked <span className="text-[#C9A66B]">Site Photo</span> and inside the{' '}
+            <a
+              href="#projects"
+              className="text-[#E4C58F] underline decoration-[#C9A66B]/40 underline-offset-4 transition-colors hover:text-[#F5F5F5]"
+            >
+              Selected Works
+            </a>{' '}
+            gallery below.
+          </p>
+        )}
       </div>
 
       {/* Fullscreen uncropped HD lightbox with prev/next, swipe, zoom, Escape & Lenis lock */}

@@ -1,12 +1,12 @@
 # Khan Constructions
 
-> Construction Contractor led by Ismail Khan in Latur, Maharashtra, India. 30+ years of experience and 100+ completed projects across residential, commercial, RCC structural, and turnkey construction.
+> Construction and building repair contractor led by Ismail Khan in Latur, Maharashtra, India. 30+ years of experience and 500+ completed projects across construction, renovation, building repair, restoration, and turnkey work.
 
 ## Business Details
 - **Company Name:** Khan Constructions
 - **Founder / Contractor:** Ismail Khan (Construction Contractor)
 - **Experience:** 30+ Years
-- **Completed Projects:** 100+
+- **Completed Projects:** 500+
 - **Phone / WhatsApp:** +91 9730785397
 - **Address:** Teli Galli, Latur, Maharashtra, India
 - **Official Website:** https://143pathankhan143-sketch.github.io/Khan-Constructions-Website/
@@ -24,6 +24,14 @@ Khan Constructions works directly with property owners, clients, architects, and
 - RCC Structural Construction
 - Reinforcement and Shuttering
 - Brickwork and Masonry
+
+### Building Repair & Restoration
+- General building repair and restoration in Latur
+- RCC frame repair
+- Brickwork, internal plaster and external plaster repair
+- Terrace waterproofing
+- Interior and exterior surface restoration
+- Old building, complete house and turnkey renovation
 
 ### Finishing & Interiors
 - Cement Plastering
@@ -52,8 +60,9 @@ Khan Constructions works directly with property owners, clients, architects, and
 
 ## Visual Media Distinction
 - The scroll-controlled hero sequence represents an illustrative architectural construction concept.
-- Portfolio items marked `Completed` and `On-Site` show supplied real construction and completed building photographs.
-- Portfolio items marked `3D Design` show supplied architectural 3D elevation renders, distinct from completed site photographs.
+- Selected Works uses 13 supplied real construction photographs; its category inventory is Completed 1, RCC 5 and Finishing 7.
+- Repair services use a text-focused presentation. No before/after comparison is presented without authentic matching owner photographs.
+- Illustrative service capability visuals are not completed Khan Constructions project evidence.
 
 ## Main Page Sections
 - [Home](https://143pathankhan143-sketch.github.io/Khan-Constructions-Website/#hero)

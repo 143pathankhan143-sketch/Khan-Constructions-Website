@@ -13,7 +13,7 @@ export const BUSINESS_INFO = {
   owner: 'Ismail Khan',
   role: 'Construction Contractor',
   experience: '30+ Years',
-  completedProjects: '100+',
+  completedProjects: '500+',
   phoneDisplay: '+91 9730785397',
   phoneHref: 'tel:+919730785397',
   whatsappNumber: '919730785397',
@@ -24,6 +24,15 @@ export const BUSINESS_INFO = {
 
 export const WHATSAPP_MESSAGE =
   'Hello Ismail Khan, I would like to discuss a construction project with Khan Constructions.';
+
+export const REPAIR_WHATSAPP_MESSAGE =
+  'Hello Khan Constructions,\nI would like to discuss a building repair and restoration project in Latur.\nPlease share more information.';
+
+export function getRepairWhatsAppMessage(category?: string, service?: string): string {
+  return `${REPAIR_WHATSAPP_MESSAGE}${
+    category ? `\nRepair Category: ${category}` : ''
+  }${service ? `\nRepair Service: ${service}` : ''}`;
+}
 
 export function getWhatsAppHref(message: string = WHATSAPP_MESSAGE): string {
   return `https://wa.me/${BUSINESS_INFO.whatsappNumber}?text=${encodeURIComponent(message)}`;
